@@ -1,0 +1,149 @@
+<!DOCTYPE html><html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pemesanan Logo</title>
+  <style>
+    @font-face {
+      font-family: 'Minecraft';
+      src: url('https://fonts.cdnfonts.com/s/14403/MinecraftRegular-Bmg3.otf') format('opentype');
+    }* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Minecraft', monospace; }
+body { background: black; overflow: hidden; }
+canvas { position: fixed; inset: 0; z-index: 1; }
+
+.overlay {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.card {
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+  color: white;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+}
+
+.card h1 { text-align: center; margin-bottom: 8px; }
+.card p { text-align: center; color: #ccc; margin-bottom: 20px; font-size: 14px; }
+
+input, textarea, button {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  outline: none;
+}
+
+input, textarea {
+  background: rgba(255,255,255,0.1);
+  color: white;
+}
+
+textarea { resize: none; height: 90px; }
+
+button {
+  background: white;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover { transform: translateY(-2px); }
+
+  </style>
+</head>
+<body>
+  <canvas id="network"></canvas>  <div class="overlay">
+    <div style="text-align:center; color:white; margin-bottom:16px; font-size:32px; letter-spacing:2px;">AJI4YOU</div>
+    <div class="card">
+      <h1>Pemesanan Logo</h1>
+      <p>Isi form di bawah untuk memesan logo profesional</p><input type="text" placeholder="Nama Lengkap" />
+        <input type="text" placeholder="Nama Brand / Usaha" />
+  <textarea placeholder="Deskripsi logo yang diinginkan"></textarea>
+  <input type="file" id="concept" accept="image/*" />
+
+  <button onclick="sendWA()">Kirim via WhatsApp</button>
+</div>
+
+  </div>  <script>
+    function sendWA() {
+      const name = document.querySelector('input[placeholder="Nama Lengkap"]').value;
+            const brand = document.querySelector('input[placeholder="Nama Brand / Usaha"]').value;
+      const desc = document.querySelector('textarea').value;
+
+      const text = `Halo, saya ingin memesan logo:%0A%0ANama: ${name}%0ABrand: ${brand}%0ADeskripsi: ${desc}%0A%0A📸 Saya akan mengirim foto referensi konsep setelah ini.`;
+      const phone = '6281313962103'; // GANTI nomor WA kamu
+
+      window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+    }
+
+    const canvas = document.getElementById('network');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = innerWidth;
+      canvas.height = innerHeight;
+    }
+    addEventListener('resize', resize);
+    resize();
+
+    const POINTS = 140;
+    const MAX_DIST = 130;
+    const SPEED = 0.6;
+
+    const points = Array.from({ length: POINTS }).map(() => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * SPEED,
+      vy: (Math.random() - 0.5) * SPEED,
+    }));
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < POINTS; i++) {
+        const p = points[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+
+        for (let j = i + 1; j < POINTS; j++) {
+          const q = points[j];
+          const dx = p.x - q.x;
+          const dy = p.y - q.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist < MAX_DIST) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = `rgba(255,255,255,${1 - dist / MAX_DIST})`;
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script></body>
+</html>
